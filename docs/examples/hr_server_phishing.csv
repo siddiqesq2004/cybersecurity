@@ -1,0 +1,7 @@
+timestamp,source,host,user,event,detail
+2026-12-05 22:41:10,process,HR-SRV-07,p.nair,mshta.exe launched from Outlook attachment,mshta.exe opened invoice_dec.hta received by email
+2026-12-05 22:41:14,process,HR-SRV-07,p.nair,PowerShell started with hidden window,powershell -nop -w hidden -enc JABjAD0A... spawned by mshta.exe
+2026-12-05 22:41:20,endpoint,HR-SRV-07,p.nair,Read access to LSASS memory,powershell.exe opened lsass.exe with read access
+2026-12-05 22:44:02,auth,HR-SRV-07,p.nair,Network logon to 4 hosts in 2 minutes,network logons to PAYROLL-01 and 3 file servers outside the user's normal hours
+2026-12-05 22:47:35,network,HR-SRV-07,p.nair,Outbound HTTPS to newly registered domain,1.2 MB outbound to hr-docs-sync.net registered 3 days ago
+2026-12-05 22:48:00,threat_intel,HR-SRV-07,,No match for domain or script hash,hr-docs-sync.net and the HTA hash have no match in threat feeds

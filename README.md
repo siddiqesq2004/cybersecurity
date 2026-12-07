@@ -2,6 +2,27 @@
 
 **Multi-Agent Retrieval-Augmented Threat Hunting Framework for Zero-Day Attack Detection Using LLMs**
 
+## In simple words
+
+Normal security software is like a guard with a book of photos of known thieves: it only catches attackers it has seen before. A **zero-day attack** is a new trick that is not in any book, so it slips through.
+
+**ZeroHunt is a team of six AI detectives** that reads computer logs and looks at *behavior* instead: *"Why did this program read the password store at 4 a.m., log in to three servers, and send data to a website created three days ago?"* Each detective has one job (read the evidence, connect the dots, look up similar cases, build a theory, argue against it, give a verdict), and every claim must point to a real log line. After each case the system **remembers the outcome**, so the next similar case is recognized immediately, without retraining the AI.
+
+> **New here? Read [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) first** (also as a printable [PDF](docs/ZeroHunt-Explained-Simply.pdf)). It explains everything in plain words with everyday comparisons and real-life situations, including the story behind each demo case.
+
+## Which document should I read?
+
+| I want to… | Read |
+|---|---|
+| Install and run the project on my laptop | This README, sections 1 to 3 |
+| Understand the project in simple words, with examples | [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) · [PDF](docs/ZeroHunt-Explained-Simply.pdf) |
+| See every screen of the app with screenshots and what it is for | [`docs/ZeroHunt-User-Guide.pdf`](docs/ZeroHunt-User-Guide.pdf) |
+| Know exactly what to click and say in the project review | [`docs/DEMO-GUIDE.md`](docs/DEMO-GUIDE.md) and section 4 below |
+| Prepare for viva questions | [`docs/Project-Viva-QA.pdf`](docs/Project-Viva-QA.pdf) |
+| Try my own investigation | Section 4, "Using your own logs", and [`docs/examples/`](docs/examples/) |
+
+## What it does
+
 ZeroHunt is a web application for security analysts. You give it security logs (network, endpoint, login and threat-intelligence records). A team of six AI agents then investigates them step by step and decides whether the activity is:
 
 | Verdict | Meaning |
@@ -91,13 +112,13 @@ Before presenting, open **System status → Reset demo data**. This wipes old te
 
 Run the samples **in this order**, because later cases learn from earlier ones:
 
-| # | Go to **New investigation** and pick | Expected verdict | What to point out |
-|---|---|---|---|
-| 1 | **Finance workstation: signed updater loads unknown module** | **Novel** | No threat-intel match, high novelty: a zero-day. Open each agent step and show the evidence chips (EV-…). |
-| 2 | **Second finance workstation, same behavior** | **Known** | Step 3 (retrieval) finds case #1 in memory. **The system learned** from the last investigation. |
-| 3 | **Nightly backup job reads file servers** | **Rejected** | Memory holds a similar false alarm, so it is suppressed. Show step 5 (adversarial challenge). |
-| 4 | **VPN portal credential stuffing** | **Known** | Matches MITRE ATT&CK techniques from the knowledge base. |
-| 5 | **Developer laptop runs PowerShell download cradle** | **Uncertain** | Agents disagree. Go to **Contradictions** and resolve it as an analyst. |
+| # | Go to **New investigation** and pick | The situation in simple words | Expected verdict | What to point out |
+|---|---|---|---|---|
+| 1 | **Finance workstation: signed updater loads unknown module** | A trusted updater secretly loads unknown code, steals passwords and sends data to a brand-new website. Nobody has seen this trick before. | **Novel** | No threat-intel match, high novelty: a zero-day. Open each agent step and show the evidence chips (EV-…). |
+| 2 | **Second finance workstation, same behavior** | Two days later, the same trick on another finance computer. | **Known** | Step 3 (retrieval) finds case #1 in memory. **The system learned** from the last investigation. |
+| 3 | **Nightly backup job reads file servers** | Looks like data theft, but it is the backup software doing its nightly job. Like the night cleaner walking through every office. | **Rejected** | Memory holds a similar false alarm, so it is suppressed. Show step 5 (adversarial challenge). |
+| 4 | **VPN portal credential stuffing** | Thousands of password guesses at the remote-access gate; one works, from an address on a watch list. | **Known** | Matches MITRE ATT&CK techniques from the knowledge base. |
+| 5 | **Developer laptop runs PowerShell download cradle** | A script is downloaded and run, which attackers do, but it comes from the team's own repository. Burglar or owner who forgot the keys? | **Uncertain** | Agents disagree. Go to **Contradictions** and resolve it as an analyst. |
 
 Then show the learning pages:
 
@@ -117,13 +138,25 @@ Finally the **Privacy scanner**:
 
 ### Using your own logs
 
-On **New investigation** you can upload your own CSV. It needs these columns:
+Yes, you can investigate your own scenario. On **New investigation**, scroll down past the five sample cards to **Upload evidence**, choose a CSV file and click **Fuse evidence and investigate**. The six agents run on it exactly like on the samples.
+
+The CSV needs these six columns, one row per event (max 200 rows). You can create it in Excel and use **Save As → CSV**.
 
 ```
 timestamp,source,host,user,event,detail
+2026-12-05 22:41:20,endpoint,HR-SRV-07,p.nair,Read access to LSASS memory,powershell.exe opened lsass.exe with read access
 ```
 
-`source` is one of `network`, `endpoint`, `process`, `auth`, `threat_intel`. Max 200 rows. Use the files in `data/samples/` as templates.
+`source` is one of `network`, `endpoint`, `process`, `auth`, `threat_intel`. The agents read the `event` and `detail` text most closely, so describe what happened the way a security tool would.
+
+Two tested examples are ready in [`docs/examples/`](docs/examples/):
+
+| File | Situation | Result |
+|---|---|---|
+| [`hr_server_phishing.csv`](docs/examples/hr_server_phishing.csv) | An HR employee opens an email attachment at night; a hidden PowerShell reads passwords, logs in to the payroll server and sends data to a 3-day-old website | **Novel** (confidence 0.72). Upload it **a second time** and it becomes **Known**: the system learned from the first run |
+| [`weekly_vulnerability_scan.csv`](docs/examples/weekly_vulnerability_scan.csv) | The security team's own Nessus scanner probes 40 servers in its scheduled weekly window | **Rejected** (false alarm) |
+
+[`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md#9-making-your-own-investigation) lists the words that make an event look suspicious or normal, so you can write your own scenarios. The five sample files in `data/samples/` also work as templates.
 
 ---
 
@@ -175,11 +208,17 @@ cybersecurity/
 ├── api/                   AJAX endpoints (agent step, PII scan, breach check, LLM test)
 ├── includes/              PHP logic: agents, RAG, LLM client, fusion, PII, layout
 ├── database/schema.sql    Table definitions (applied automatically)
-├── data/samples/          5 demo log files + OCR test image
+├── data/samples/          5 demo log files (sample cards) + OCR test image
 ├── data/knowledge/        MITRE ATT&CK techniques for the knowledge base
 ├── data/breaches.json     Fictional breach list for the breach check
 ├── assets/                CSS, JavaScript, fonts, icon
-└── docs/                  User guide (PDF), demo guide, viva Q&A, screenshots
+└── docs/
+    ├── HOW-IT-WORKS.md            The project explained simply (+ ZeroHunt-Explained-Simply.pdf)
+    ├── ZeroHunt-User-Guide.pdf    Every screen with screenshots
+    ├── DEMO-GUIDE.md              What to click and say in the review
+    ├── Project-Viva-QA.pdf        Viva questions and answers
+    ├── examples/                  Example CSVs for your own investigation
+    └── images/                    Screenshots used in the guides
 ```
 
 ---

@@ -80,7 +80,7 @@ Agents disagree, so the verdict is **Uncertain**. Click **Resolve the contradict
 
 ## 4. Likely questions
 
-Short answers are below. Full answers are in [Project-Viva-QA.pdf](Project-Viva-QA.pdf).
+Short answers are below. Full answers are in [Project-Viva-QA.pdf](Project-Viva-QA.pdf), and the plain-language explanations with situations are in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 
 | Question | Short answer |
 |---|---|
