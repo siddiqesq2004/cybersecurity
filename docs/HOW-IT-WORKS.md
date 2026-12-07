@@ -14,8 +14,9 @@ This guide explains the whole project in plain words, with everyday comparisons 
 8. [The privacy scanner](#8-the-privacy-scanner)
 9. [Making your own investigation](#9-making-your-own-investigation)
 10. [Where the LLM fits in](#10-where-the-llm-fits-in)
-11. [What this project does not do (be honest)](#11-what-this-project-does-not-do-be-honest)
-12. [Questions you may be asked](#12-questions-you-may-be-asked)
+11. [The rules behind the built-in reasoner](#11-the-rules-behind-the-built-in-reasoner)
+12. [What this project does not do (be honest)](#12-what-this-project-does-not-do-be-honest)
+13. [Questions you may be asked](#13-questions-you-may-be-asked)
 
 ---
 
@@ -110,6 +111,8 @@ The judge (step 6) calculates two numbers:
 | 0.35 to 0.60 | any | **Uncertain** | "We are not sure. A human must decide." |
 | 0.60 or more | 0.60 or more | **Novel behavior** | "This is an attack, and we have never seen it. Possible zero-day." |
 | 0.60 or more | below 0.60 | **Known technique** | "This is an attack, and we recognize it." |
+
+The exact points and formulas are in [section 11](#11-the-rules-behind-the-built-in-reasoner).
 
 **Situation:** A doctor sees a patient with fever, rash and joint pain. If the symptoms match a known disease, the diagnosis is "known". If they clearly mean something serious but match no known disease, that is "novel", and it is reported urgently. If the patient just ran up the stairs, it is a false alarm. If the doctors on the team disagree, a senior specialist decides.
 
@@ -283,7 +286,7 @@ The agents look for **behavior words** in the `event` and `detail` columns. Writ
 | `matched known` / `listed in 2 threat feeds` (known attack) | |
 | `no match` (nothing in threat feeds, which raises novelty) | |
 
-**Situation to try in class:** copy `hr_server_phishing.csv`, change the details so the user logs in "inside the scheduled window" with "intune", and remove the LSASS line. Upload it and watch the verdict move from Novel towards Rejected. This shows that the decision really depends on the evidence.
+**Situation to try in class:** copy `hr_server_phishing.csv`, change the details so the user logs in "inside the scheduled window" with "intune", and remove the LSASS line. Upload it and the verdict changes from **Novel** to **Rejected**: confidence falls from 0.72 to about 0.11, because the password-theft sign is gone and two normal signs (approved tool, scheduled window) each take away 0.20. See [section 11](#11-the-rules-behind-the-built-in-reasoner) for the points. This shows that the decision really depends on the evidence.
 
 ---
 
@@ -291,14 +294,144 @@ The agents look for **behavior words** in the `event` and `detail` columns. Writ
 
 - **With Ollama installed** (see the README), each agent sends its instructions and the evidence to **Llama 3.2**, running **on your own laptop**. No internet, no API key, no data leaves the computer. This matters in security: you cannot send company logs to an outside chatbot.
 - Under every step, **View prompt sent to the LLM** shows exactly what the agent asked. This is the clearest way to show the LLM is really used.
-- **Without Ollama**, a built-in rule-based reasoner gives the answers, so the demo never fails. The top bar always shows which one is active (`Built-in reasoner` or `llama3.2:3b via Ollama`).
+- **Without Ollama**, a built-in rule-based reasoner gives the answers (explained in [section 11](#11-the-rules-behind-the-built-in-reasoner)), so the demo never fails. The top bar always shows which one is active (`Built-in reasoner` or `llama3.2:3b via Ollama`).
 - **RAG** happens in step 3: the evidence is turned into a vector (with the `nomic-embed-text` model, or a simple keyword vector without Ollama), compared with every MITRE technique and every past case, and the best matches are added to the prompt.
 
 **Comparison:** the LLM is a smart new employee. RAG is handing them the company handbook and the old case files before they start. Memory is them writing a report after every case for the next person to read.
 
 ---
 
-## 11. What this project does not do (be honest)
+## 11. The rules behind the built-in reasoner
+
+When Ollama is not running, the agents follow fixed rules instead of asking the LLM. Even **with** the LLM, the final score and verdict (step 6) always come from these rules. This section explains them completely, so you can predict and explain every verdict.
+
+### 11.1 The big idea: a points checklist
+
+Picture a security guard with a printed checklist: *"Entered the vault at night: 15 points. Borrowed the manager's keys: 12 points. Is the cleaner on the normal night shift: minus 20 points."* Add the points, and the total tells the guard whether to raise the alarm.
+
+The built-in reasoner does exactly that. It reads the **`event` and `detail` text** of every log line, looks for certain words, and adds or subtracts points. The checklist is in `includes/fusion.php` (the `INDICATORS` list), and what each agent does with it is in `includes/agents.php`.
+
+### 11.2 Rule 1: spot the signs (23 patterns)
+
+**Suspicious signs (add points)**
+
+| Words it looks for | What it means | Points |
+|---|---|---|
+| `IEX`, `DownloadString`, `Invoke-WebRequest` | PowerShell downloads and runs a script | +0.20 |
+| `lsass` | Reading the Windows password store | +0.15 |
+| `matched known`, `listed in 2 threat feeds` | Already on a threat watch list | +0.15 |
+| `unsigned module`, `unsigned dll` | Unknown, unsigned code was loaded | +0.12 |
+| `TXT queries` | Secret messages hidden in DNS lookups | +0.10 |
+| `failed logon` | Many failed logins | +0.10 |
+| `50 different usernames` (any number of 2+ digits) | Many usernames tried, a leaked password list | +0.10 |
+| `succeeded … after 200 failed` | A login worked after many failures | +0.10 |
+| `not in the vendor release`, `not in the published` | The file is not part of the genuine update | +0.08 |
+| `rundll32`, `regsvr32`, `mshta` | A Windows tool misused to run code | +0.08 |
+| `network logons`, `logons to 3 hosts` | Jumping from computer to computer | +0.08 |
+| `-nop`, `-enc`, `-w hidden` | PowerShell options used to stay hidden | +0.08 |
+| `outside the` (normal window) | Activity at an unusual time | +0.06 |
+| `registered 3 days ago`, `newly registered` | A brand-new website | +0.06 |
+| `outbound`, `first connection between` | Data leaving the computer | +0.06 |
+| `entropy` | Random-looking names | +0.04 |
+| `database`, `1433` | The database was touched | +0.04 |
+| `RDP` | A remote desktop session was opened | +0.04 |
+
+**Normal signs (subtract points)**
+
+| Words it looks for | What it means | Points |
+|---|---|---|
+| `inside the`, `scheduled nightly`, `scheduled weekly` | Happens on its documented schedule | −0.20 |
+| `veeam`, `intune`, `nessus`, `signed by tenant` | An approved company tool | −0.20 |
+| `same volume as previous` | Same as every other night | −0.15 |
+| `team repository`, `build script` | The team's own script | −0.05 |
+
+**Special sign:** `no match` (threat feeds know nothing about it) adds 0 points, but it makes the case look **new** (Rule 4).
+
+### 11.3 Rule 2: what each agent does without the LLM
+
+| Step | Agent | Its rule |
+|---|---|---|
+| 1 | Evidence interpretation | For each sign found, writes a ready-made sentence, for example *"LSASS memory was read, which is how attackers steal passwords"*, followed by the log IDs where it appeared. At most 6 sentences. |
+| 2 | Behavioral correlation | Keeps only the log lines that contain a suspicious sign, puts them in time order joined by arrows, measures the time from first to last, and names the account. |
+| 3 | Contextual retrieval (RAG) | **Pure maths, the same with or without the LLM.** All the evidence text becomes a vector and is compared with every MITRE technique and every past case. The 3 closest of each are shown. A past case counts as **the same behavior** if the similarity is **0.45 or more** (0.78 when the Ollama embedding model is used, because its scores run higher). |
+| 4 | Threat hypothesis | Each suspicious sign maps to a MITRE technique (for example `lsass` → T1003.001 *LSASS Memory Credential Dumping*). Lists those techniques and states that the evidence forms one chain from the first event to the last. |
+| 5 | Adversarial challenge | Chooses the innocent explanations that fit the signs found and tests each with a simple rule (table below). |
+| 6 | Verification | Calculates **confidence** and **novelty** and gives the verdict (Rules 3 to 5). |
+
+**Step 5: the innocent explanations and how each is tested**
+
+| If the log has… | Innocent explanation tried | It **holds** only if… |
+|---|---|---|
+| an unsigned module | "It is a normal vendor update" | the log does **not** say "not in vendor release" |
+| logons to many hosts | "Service accounts do this as part of scheduled jobs" | the activity is inside its schedule and not "outside the" window |
+| DNS TXT queries | "Email security tools make these lookups" | never: many queries to one brand-new domain do not fit |
+| failed logons | "Users mistyped their passwords" | never: hundreds of usernames do not fit typos |
+| a PowerShell download | "Developers run setup scripts like this" | the script matches the team repository |
+| an approved tool or a schedule | "It is an approved tool doing its job" | always |
+| none of the above | "It is normal user activity" | always |
+
+### 11.4 Rule 3: confidence, "how sure are we that this is an attack?"
+
+```
+Start at 0.15
++ the points of every sign found (Rule 1), kept between 0.02 and 0.94
+− 0.25  if a similar FALSE ALARM is in memory AND an innocent explanation holds
++ 0.10  if a similar CONFIRMED ATTACK is in memory
+− 0.05  for each innocent explanation that holds
+```
+
+### 11.5 Rule 4: novelty, "how new is this?"
+
+```
+Start at 0.30
++ 0.25  threat feeds have "no match"
++ 0.10  brand-new website
++ 0.10  unsigned module
++ 0.10  file not in the vendor release
+− 0.30  already on a threat watch list
+Then: if memory holds a similar confirmed attack, novelty is cut sharply.
+      The closer the match, the bigger the cut.
+```
+
+### 11.6 Rule 5: the verdict
+
+| Confidence | Novelty | Verdict |
+|---|---|---|
+| below 0.35 | any | **Rejected** (false alarm) |
+| 0.35 to 0.59 | any | **Uncertain** (a human decides) |
+| 0.60 or more | 0.60 or more | **Novel behavior** (possible zero-day) |
+| 0.60 or more | below 0.60 | **Known technique** |
+
+### 11.7 The five demo cases, worked out
+
+These are the exact numbers the app shows.
+
+| Case | How confidence is reached | Confidence | How novelty is reached | Novelty | Verdict |
+|---|---|---|---|---|---|
+| **1** Finance side-loading | 11 suspicious signs: 0.15 + 0.87 = 1.02, capped at 0.94. All 3 innocent explanations fail. | **0.94** | 0.30 + 0.25 (no match) + 0.10 + 0.10 + 0.10 | **0.85** | **Novel** |
+| **2** Same attack, second computer | 7 signs: 0.15 + 0.63 = 0.78, plus 0.10 because case 1 is in memory | **0.88** | Starts at 0.85, cut because case 1 matches (similarity 0.56) | **0.40** | **Known** |
+| **3** Nightly backup | 0.15 + 0.08 − 0.20 − 0.20 − 0.15 = −0.32, raised to the minimum 0.02 | **0.02** | Only the starting 0.30: no "no match", no new website | **0.30** | **Rejected** (confidence below 0.35 decides; novelty does not matter) |
+| **4** VPN password guessing | 0.15 + 0.49 = 0.64, plus 0.10 for a similar confirmed case in the starting memory | **0.74** | 0.30 − 0.30 (on a watch list) = 0, raised to the minimum 0.02 | **0.02** | **Known** |
+| **5** Developer PowerShell | 0.15 + 0.34 − 0.05 = 0.44. The "developer script" explanation holds: −0.05 | **0.39** | 0.30 + 0.25 (no match) | **0.55** | **Uncertain** (confidence between 0.35 and 0.59) |
+
+**Notice the role of memory in case 2.** Without memory it would score exactly like case 1 and be called Novel. The two memory rules (+0.10 confidence, novelty cut) are what turn it into Known. That is the learning, in numbers.
+
+### 11.8 What changes when the LLM is running
+
+- **Steps 1, 2, 4 and 5:** Llama 3.2 writes the explanations itself instead of using ready-made sentences. In step 5 it invents its own innocent explanations and decides which ones hold, and those decisions feed into the confidence score.
+- **Step 3:** the same maths; only the vector model is better (`nomic-embed-text`).
+- **Step 6:** the score and verdict still come from Rules 3 to 5. The LLM only writes the final explanation and is told *"Do not change the verdict"*.
+
+**Why design it this way?** The rules make every verdict **repeatable and explainable**: the same evidence always gets the same result, and you can show exactly why. The LLM adds natural-language reasoning on top but cannot invent a verdict. Many real security products combine rules and AI the same way.
+
+### 11.9 Limits of the rules (say this honestly if asked)
+
+- **The rules match words; they do not understand meaning.** A line containing "lsass" scores even if it describes something harmless, and an attack described in different words scores low.
+- **The point values were set by hand** so the demo cases behave sensibly. They were not learned from data. A natural next step is to learn the weights from labelled datasets such as CICIDS2017.
+
+---
+
+## 12. What this project does not do (be honest)
 
 Examiners respect honest answers. If asked, say:
 
@@ -310,7 +443,7 @@ Examiners respect honest answers. If asked, say:
 
 ---
 
-## 12. Questions you may be asked
+## 13. Questions you may be asked
 
 | Question | Simple answer |
 |---|---|

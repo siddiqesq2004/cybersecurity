@@ -17,6 +17,7 @@ Normal security software is like a guard with a book of photos of known thieves:
 | Install and run the project on my laptop | This README, sections 1 to 3 |
 | Understand the project in simple words, with examples | [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) · [PDF](docs/ZeroHunt-Explained-Simply.pdf) |
 | See every screen of the app with screenshots and what it is for | [`docs/ZeroHunt-User-Guide.pdf`](docs/ZeroHunt-User-Guide.pdf) |
+| Understand the exact rules and points behind every verdict | [`docs/HOW-IT-WORKS.md` section 11](docs/HOW-IT-WORKS.md#11-the-rules-behind-the-built-in-reasoner) |
 | Know exactly what to click and say in the project review | [`docs/DEMO-GUIDE.md`](docs/DEMO-GUIDE.md) and section 4 below |
 | Prepare for viva questions | [`docs/Project-Viva-QA.pdf`](docs/Project-Viva-QA.pdf) |
 | Try my own investigation | Section 4, "Using your own logs", and [`docs/examples/`](docs/examples/) |
@@ -183,6 +184,8 @@ After the verdict:
 - **BNT** (Behavioral Novelty Trajectories) tracks novelty per host or account across cases.
 - **CGIR** (Contradiction-Guided Investigation Refinement) sends disagreements to an analyst.
 - **Adaptive retrieval** raises or lowers knowledge-base weights based on what proved useful.
+
+Without Ollama, every step follows a built-in rule set: suspicious words in the logs add points, normal ones subtract points, and memory matches raise or lower the score. Even with the LLM, the final verdict is calculated from these rules, so it is repeatable and explainable. The full rules with worked examples are in [section 11 of HOW-IT-WORKS](docs/HOW-IT-WORKS.md#11-the-rules-behind-the-built-in-reasoner).
 
 **The LLM is not trained by us.** We use a pre-trained open model (Llama 3.2 3B from Meta, downloaded through Ollama) and give it knowledge through RAG. Embeddings come from `nomic-embed-text`; without Ollama, a 512-dimension hashed keyword vector is used instead.
 
