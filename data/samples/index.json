@@ -1,0 +1,37 @@
+[
+  {
+    "file": "01_finance_workstation_sideload.csv",
+    "title": "Finance workstation: signed updater loads unknown module",
+    "entity": "FIN-WS-114",
+    "expect": "Novel behavior (zero-day). Run this first.",
+    "story": "A trusted software updater loads an unsigned DLL, reads LSASS memory, a service account logs on to finance servers outside its window and DNS TXT beaconing starts to a new domain. No threat intelligence match."
+  },
+  {
+    "file": "02_finance_workstation_repeat.csv",
+    "title": "Second finance workstation, same behavior two days later",
+    "entity": "FIN-WS-121",
+    "expect": "Known: matched from investigation memory. Run after sample 01 to show learning.",
+    "story": "The same loader pattern appears on another host. Because the first case is now stored in memory, retrieval finds it and the system recognizes the attack."
+  },
+  {
+    "file": "03_backup_job_smb.csv",
+    "title": "Nightly backup job reads file servers",
+    "entity": "BKP-01",
+    "expect": "Rejected false alarm, suppressed by memory.",
+    "story": "Lots of SMB reads and logons by a service account look suspicious, but it is the signed backup job inside its window. Memory already holds a rejected case like this."
+  },
+  {
+    "file": "04_vpn_credential_stuffing.csv",
+    "title": "VPN portal credential stuffing",
+    "entity": "vpn-gw-01",
+    "expect": "Known technique (threat intelligence match).",
+    "story": "Thousands of failed VPN logons across many usernames, then one success from an IP listed in threat feeds, followed by internal RDP."
+  },
+  {
+    "file": "05_dev_laptop_powershell.csv",
+    "title": "Developer laptop runs PowerShell download cradle",
+    "entity": "ENG-LT-031",
+    "expect": "Uncertain: agents disagree, goes to contradiction review.",
+    "story": "A download cradle looks malicious, but the script matches the team build repository. Agents split, so an analyst resolves it."
+  }
+]

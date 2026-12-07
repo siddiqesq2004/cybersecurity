@@ -1,0 +1,7 @@
+timestamp,source,host,user,event,detail
+2026-12-09 02:41:10,process,FIN-WS-121,SYSTEM,msupdate-helper.exe started by scheduler,"Signed by Northwind Software, parent svchost.exe"
+2026-12-09 02:41:13,endpoint,FIN-WS-121,SYSTEM,Unsigned module nwcore.dll loaded,"Path C:\ProgramData\Northwind\cache\nwcore.dll, first seen on this host, hash not in vendor release list"
+2026-12-09 02:41:18,process,FIN-WS-121,SYSTEM,rundll32.exe spawned with ordinal export,"Command line rundll32.exe nwcore.dll,#7 with no window"
+2026-12-09 02:41:25,endpoint,FIN-WS-121,SYSTEM,Read access to LSASS memory,"PROCESS_VM_READ handle on lsass.exe opened by rundll32.exe"
+2026-12-09 02:43:02,network,FIN-WS-121,SYSTEM,DNS TXT queries to cdn-metrics.io,"96 TXT queries in 10 minutes, label entropy 4.5 bits per character"
+2026-12-09 02:43:20,threat_intel,FIN-WS-121,SYSTEM,No match for hash or domain,"cdn-metrics.io registered 10 days ago, no match in threat intelligence feeds"

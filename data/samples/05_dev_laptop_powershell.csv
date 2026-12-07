@@ -1,0 +1,5 @@
+timestamp,source,host,user,event,detail
+2026-12-07 13:47:12,process,ENG-LT-031,a.kumar,PowerShell download cradle executed,"powershell -nop -c IEX (New-Object Net.WebClient).DownloadString('https://raw.githubusercontent.com/team/tools/main/bootstrap.ps1')"
+2026-12-07 13:47:30,network,ENG-LT-031,a.kumar,New outbound HTTPS connection,"Connection to raw.githubusercontent.com then to a cloud package registry"
+2026-12-07 13:48:05,process,ENG-LT-031,a.kumar,Build tools installed,"Matches build script bootstrap.ps1 in the team repository, developer context"
+2026-12-07 13:48:40,threat_intel,ENG-LT-031,a.kumar,No match for downloaded script hash,"Script hash not seen in threat intelligence feeds"

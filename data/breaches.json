@@ -1,0 +1,23 @@
+{
+  "note": "Fictional sample breach list for the demo. Replace with a real breach feed (for example the Have I Been Pwned API) in production.",
+  "breaches": [
+    {
+      "name": "ShopKart customer database",
+      "date": "2025-03-14",
+      "data": ["Email addresses", "Passwords", "Phone numbers"],
+      "emails": ["john.doe@example.com", "priya.sharma@example.com", "r.mehta@example.org"]
+    },
+    {
+      "name": "EduLearn forum",
+      "date": "2024-08-02",
+      "data": ["Email addresses", "Usernames"],
+      "emails": ["john.doe@example.com", "a.kumar@example.net"]
+    },
+    {
+      "name": "TravelNow bookings",
+      "date": "2023-11-21",
+      "data": ["Email addresses", "Names", "Passport numbers"],
+      "emails": ["priya.sharma@example.com"]
+    }
+  ]
+}

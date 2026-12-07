@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Q&amp;A – Multi-Agent RAG Threat Hunting Framework</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --ink:#1b1d21; --ink2:#4a4f58; --ink3:#767c86; --line:#dfe2e6; --soft:#f4f5f7; --accent:#9a5b00; --accentbg:#fdf4e6; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.2; font-weight: 600; margin: 0 0 6pt; }
+  h2 { font-size: 14pt; font-weight: 600; margin: 0 0 8pt; padding-top: 4pt; }
+  h3 { font-size: 11pt; font-weight: 600; margin: 12pt 0 4pt; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  .sub { color: var(--ink2); font-size: 11.5pt; margin-bottom: 14pt; }
+  .meta { color: var(--ink3); font-size: 9pt; border-top: 1px solid var(--line); padding-top: 8pt; margin-top: 14pt; }
+  .cover { page-break-after: always; }
+  .box { background: var(--soft); border: 1px solid var(--line); border-radius: 6pt; padding: 10pt 12pt; margin: 8pt 0 10pt; }
+  .say { background: var(--accentbg); border-left: 3pt solid var(--accent); border-radius: 0 6pt 6pt 0; padding: 8pt 12pt; margin: 8pt 0 10pt; }
+  .say b:first-child { color: var(--accent); display: block; font-size: 9pt; margin-bottom: 2pt; }
+  .q { page-break-inside: avoid; break-inside: avoid; margin-bottom: 16pt; }
+  .qnum { color: var(--accent); font-weight: 600; font-size: 9.5pt; letter-spacing: .02em; }
+  .qtitle { font-size: 13.5pt; font-weight: 600; margin: 1pt 0 8pt; line-height: 1.3; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; page-break-inside: avoid; }
+  th { text-align: left; background: var(--soft); font-weight: 600; }
+  th, td { border: 1px solid var(--line); padding: 5pt 7pt; vertical-align: top; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: var(--soft); padding: 0 3pt; border-radius: 3pt; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4pt; margin: 8pt 0 10pt; font-size: 9pt; }
+  .flow span.s { border: 1px solid var(--line); background: #fff; border-radius: 4pt; padding: 3pt 7pt; }
+  .flow span.a { color: var(--ink3); }
+  .toc li { margin-bottom: 2pt; }
+  .pb { page-break-before: always; }
+  .small { font-size: 9pt; color: var(--ink2); }
+  .two { display: flex; gap: 10pt; }
+  .two > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <p class="qnum">FINAL YEAR B.E. PROJECT · VIVA AND REVIEW GUIDE</p>
+  <h1>Multi-Agent Retrieval-Augmented Threat Hunting Framework for Zero-Day Attack Detection Using Large Language Models</h1>
+  <p class="sub">Questions and answers in simple language, for project reviews and the viva</p>
+
+  <h2>The project in one minute</h2>
+  <p>Normal security tools catch attacks by matching them against a list of known attacks (signatures). A <b>zero-day attack</b> is brand new, so it is not on any list and slips through.</p>
+  <p>Our project works like a <b>team of AI detectives</b>. Several AI agents, all powered by a Large Language Model (LLM), look at security evidence from a computer network. They connect the clues, build a theory of the attack, and then one agent deliberately argues against that theory to avoid false alarms. Before reasoning, the agents look up related knowledge and past cases (this look-up is called <b>RAG</b>).</p>
+  <p>Every finished investigation, whether it was a real attack, a false alarm or unclear, is saved in a memory. Next time, the system starts with more knowledge, so it keeps getting better.</p>
+
+  <div class="flow">
+    <span class="s">Collect evidence</span><span class="a">→</span>
+    <span class="s">AI agents investigate</span><span class="a">→</span>
+    <span class="s">Challenge the theory</span><span class="a">→</span>
+    <span class="s">Verdict: known or new attack</span><span class="a">→</span>
+    <span class="s">Save to memory</span><span class="a">→</span>
+    <span class="s">Smarter next time</span>
+  </div>
+
+  <h2>Questions in this guide</h2>
+  <ol class="toc">
+    <li>How are LLMs executed and trained?</li>
+    <li>How are the agents developed?</li>
+    <li>How is RAG technology used?</li>
+    <li>On what platform are we implementing this?</li>
+    <li>Is it an application, an app or a website? What do we show?</li>
+    <li>Why and when do we use the LLM and RAG?</li>
+    <li>In which area is the project implemented?</li>
+    <li>How is the LLM implemented?</li>
+    <li>Where did we get the datasets?</li>
+    <li>Where did we train our agents?</li>
+    <li>How did we get the LLM? Is it downloaded from Hugging Face?</li>
+  </ol>
+  <p class="small">At the end: key terms explained, and tips for answering honestly.</p>
+  <p class="meta">Evidence-Centric Multi-Agent Threat Hunting (ECTHA) · Continuous Investigation Evolution (IEM, BNT, CGIR)</p>
+</section>
+
+<!-- ============ Q1 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 1</div>
+  <div class="qtitle">How are LLMs executed and trained?</div>
+  <p>An LLM (Large Language Model) is an AI model that has read a huge amount of text and learned to understand and write language. Examples: Llama (Meta), Mistral, Qwen.</p>
+  <h3>Training: done by the company that releases the model</h3>
+  <ol>
+    <li><b>Pre-training.</b> The model reads trillions of words from books, websites and code, and learns to predict the next word. This needs thousands of GPUs for weeks, so universities and students do not do this step.</li>
+    <li><b>Instruction tuning.</b> The model is taught to follow instructions and answer like an assistant.</li>
+    <li><b>Optional, our part: fine-tuning with LoRA.</b> LoRA is a cheap method that trains only a small add-on layer. It can teach the model the security domain using a few thousand examples on a free cloud GPU.</li>
+  </ol>
+  <h3>Execution: how we run it</h3>
+  <p>We download the already-trained model and run it on our own laptop with a free tool called <b>Ollama</b>. Ollama uses a compressed version of the model (4-bit quantized), so it fits in normal laptop memory. Our website sends a question (a "prompt") to the model and receives the answer as text. This is called <b>inference</b>.</p>
+  <div class="say"><b>What to say</b>"We did not train an LLM from scratch, because that needs huge computing power. We use a pretrained open-source LLM and run it locally for inference. Our contribution is the agent design and the learning memory built around it."</div>
+</div>
+
+<!-- ============ Q2 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 2</div>
+  <div class="qtitle">How are the agents developed?</div>
+  <p>An AI <b>agent</b> is an LLM that is given a <b>role</b>, <b>instructions</b>, <b>tools</b> and <b>memory</b>, so it can do one specific job. Agents are <b>built with code and prompts</b>, not trained.</p>
+  <div class="box"><b>Agent = LLM + role prompt + tools + memory</b></div>
+  <p>The same LLM plays different roles because each agent gets different instructions. In our project:</p>
+  <table>
+    <tr><th style="width:30%">Agent</th><th>Its job</th></tr>
+    <tr><td>Evidence Interpretation</td><td>Explains what each security event means</td></tr>
+    <tr><td>Behavioral Correlation</td><td>Links events into one chain (for example login → process → network connection)</td></tr>
+    <tr><td>Contextual Retrieval</td><td>Finds similar past cases and known attack techniques (uses RAG)</td></tr>
+    <tr><td>Hypothesis Synthesis (ECTHA)</td><td>Combines everything into one attack theory, with evidence for every claim</td></tr>
+    <tr><td>Adversarial Challenger</td><td>Plays "devil's advocate": tries to prove the activity is harmless, to reduce false alarms</td></tr>
+    <tr><td>Verifier</td><td>Checks that the story is consistent and gives the final verdict: known or new (zero-day) behavior</td></tr>
+  </table>
+  <p>A controller program (the <b>orchestrator</b>) runs the agents in the order shown in our flow chart and passes each agent's output to the next.</p>
+  <div class="say"><b>What to say</b>"Our agents are role-based. Each one is the same LLM with its own system prompt, tools and inputs. An orchestrator in our code runs them in sequence, following the ECTHA design."</div>
+</div>
+
+<!-- ============ Q3 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 3</div>
+  <div class="qtitle">How is RAG technology used?</div>
+  <p><b>RAG = Retrieval-Augmented Generation.</b> In simple words: <b>look up first, then answer.</b> Like an open-book exam, the LLM is given the right pages before it answers, so it does not guess or invent facts.</p>
+  <h3>How it works in our project</h3>
+  <ol>
+    <li><b>Collect knowledge:</b> MITRE ATT&amp;CK attack techniques, vulnerability (CVE) descriptions, and our own past investigations.</li>
+    <li><b>Split</b> it into small pieces.</li>
+    <li><b>Convert</b> each piece into numbers that capture its meaning (an "embedding"), using an embedding model.</li>
+    <li><b>Store</b> them in a database.</li>
+    <li>When new evidence comes in, <b>search</b> for the most similar pieces and <b>add them to the LLM's prompt</b>.</li>
+  </ol>
+  <h3>What is special in our project</h3>
+  <p>Every finished investigation is saved back into this knowledge store, called the <b>Investigation Evolution Memory (IEM)</b>. That includes confirmed attacks, rejected false alarms and unclear cases. So the next search returns better, more relevant context. This is <b>adaptive retrieval</b>: the system learns from experience without retraining the LLM.</p>
+  <div class="say"><b>What to say</b>"RAG gives the LLM facts and memory. Before reasoning, the retrieval agent searches our knowledge base and past investigations, and adds the best matches to the prompt. Each new outcome is added back, so retrieval keeps improving."</div>
+</div>
+
+<!-- ============ Q4 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 4</div>
+  <div class="qtitle">On what platform are we implementing this?</div>
+  <table>
+    <tr><th style="width:30%">Part</th><th>What we use</th></tr>
+    <tr><td>Computer</td><td>Windows laptop (runs fully offline)</td></tr>
+    <tr><td>Web server</td><td>XAMPP: Apache web server + PHP + MySQL database</td></tr>
+    <tr><td>Front end (screens)</td><td>PHP pages with HTML, CSS and a little JavaScript</td></tr>
+    <tr><td>Database</td><td>MySQL: stores evidence, investigations, memory and knowledge</td></tr>
+    <tr><td>LLM engine</td><td>Ollama, running an open-source LLM on the same laptop</td></tr>
+    <tr><td>Image text reading (OCR)</td><td>Tesseract OCR (free, open-source), for the image upload feature</td></tr>
+  </table>
+  <p>PHP talks to the LLM through a simple local web request (to <code>http://localhost:11434</code>). No paid API and no internet are needed during the demo.</p>
+</div>
+
+<!-- ============ Q5 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 5</div>
+  <div class="qtitle">Is it an application, an app or a website? What do we show?</div>
+  <div class="say"><b>What to say</b>"It is a <u>web-based application</u>. It runs on a local server and is used through a web browser. It is not a mobile app."</div>
+  <h3>What we demonstrate</h3>
+  <ol>
+    <li><b>Upload evidence:</b> security log files, text, or an image (the image text is read with OCR).</li>
+    <li><b>Evidence fusion:</b> events from different sources are cleaned, put in time order and linked.</li>
+    <li><b>Agent investigation:</b> each agent's findings appear on screen, step by step.</li>
+    <li><b>Hypothesis and challenge:</b> the attack theory, and the counter-arguments that were checked.</li>
+    <li><b>Verdict:</b> known attack, new (zero-day) behavior, or false alarm, with a risk score.</li>
+    <li><b>Learning:</b> the case is stored in memory, and the next similar case is recognized faster.</li>
+    <li><b>Dashboard and alerts:</b> overall risk, number of cases and live alerts.</li>
+  </ol>
+</div>
+
+<!-- ============ Q6 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 6</div>
+  <div class="qtitle">Why and when do we use the LLM and RAG?</div>
+  <h3>Why</h3>
+  <ul>
+    <li>Signature-based tools only catch attacks they have seen before. An LLM can <b>reason</b> about unfamiliar behavior and <b>explain it in plain language</b>, which a security analyst can check.</li>
+    <li>An LLM alone may guess or invent facts ("hallucinate"). <b>RAG grounds it</b> in real knowledge and our own past cases.</li>
+    <li>RAG also lets the system <b>learn continuously</b> without expensive retraining: we only add new knowledge.</li>
+  </ul>
+  <h3>When, at which step</h3>
+  <table>
+    <tr><th style="width:30%">Step</th><th>LLM used?</th><th>RAG used?</th></tr>
+    <tr><td>Evidence fusion</td><td>No (normal code)</td><td>No</td></tr>
+    <tr><td>Agent reasoning</td><td>Yes</td><td>Yes (retrieval agent)</td></tr>
+    <tr><td>Hypothesis (ECTHA)</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Adversarial challenge</td><td>Yes</td><td>Yes (looks for harmless explanations)</td></tr>
+    <tr><td>Verdict and explanation</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Saving to memory (IEM)</td><td>Yes (summarizes the case)</td><td>Yes (stored for future search)</td></tr>
+  </table>
+</div>
+
+<!-- ============ Q7 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 7</div>
+  <div class="qtitle">In which area is the project implemented?</div>
+  <p><b>Cybersecurity</b>, specifically:</p>
+  <ul>
+    <li><b>Threat hunting and intrusion detection</b> in an organization's <b>Security Operations Center (SOC)</b>, the team that watches the network for attacks.</li>
+    <li>Focus: <b>zero-day (previously unknown) attack detection</b>.</li>
+    <li>Supporting area: <b>data privacy</b>. The text and image scanner finds personal information (PII) such as emails, phone numbers and ID numbers, and checks for data breaches.</li>
+  </ul>
+  <p>Use cases: companies, banks, hospitals, universities, or any organization with a computer network.</p>
+</div>
+
+<!-- ============ Q8 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 8</div>
+  <div class="qtitle">How is the LLM implemented?</div>
+  <ol>
+    <li>Install <b>Ollama</b> on the laptop.</li>
+    <li>Download the model once with one command, for example <code>ollama pull llama3.1:8b</code>, and the embedding model with <code>ollama pull nomic-embed-text</code>.</li>
+    <li>Ollama runs in the background as a local service.</li>
+    <li>Our PHP code sends each agent's prompt to Ollama and receives the answer as JSON (structured text).</li>
+    <li>The answer is saved in MySQL and shown on the screen.</li>
+  </ol>
+  <div class="box small"><b>In short:</b> PHP page → prompt with evidence and retrieved knowledge → Ollama (LLM on the laptop) → answer → saved in MySQL → shown on screen.</div>
+  <p class="small">If the laptop has low memory (under 16 GB), a smaller model such as <code>llama3.2:3b</code> can be used. The design stays the same.</p>
+</div>
+
+<!-- ============ Q9 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 9</div>
+  <div class="qtitle">Where did we get the datasets?</div>
+  <p>All datasets are <b>public and free</b>, published by universities and research organizations.</p>
+  <table>
+    <tr><th style="width:34%">Dataset</th><th style="width:30%">Published by</th><th>Used for</th></tr>
+    <tr><td>CICIDS2017 and CSE-CIC-IDS2018</td><td>Canadian Institute for Cybersecurity, University of New Brunswick</td><td>Network traffic with labelled attacks</td></tr>
+    <tr><td>UNSW-NB15</td><td>UNSW Canberra, Australia</td><td>Network traffic with modern attack types</td></tr>
+    <tr><td>LANL Comprehensive Cyber-Security Events</td><td>Los Alamos National Laboratory, USA</td><td>Login (authentication), process, network flow and DNS events</td></tr>
+    <tr><td>OTRF Security Datasets (Mordor)</td><td>Open Threat Research Forge (GitHub)</td><td>Endpoint logs recorded while running real attack techniques</td></tr>
+    <tr><td>MITRE ATT&amp;CK</td><td>MITRE Corporation</td><td>Knowledge base of attack techniques, used for RAG</td></tr>
+    <tr><td>NVD (CVE list)</td><td>NIST, USA</td><td>Known vulnerabilities, used for RAG and threat intelligence</td></tr>
+    <tr><td>PII masking dataset (ai4privacy)</td><td>Hugging Face</td><td>Testing the personal-data scanner</td></tr>
+  </table>
+  <h3>How we test "zero-day" detection</h3>
+  <p>A real zero-day cannot be downloaded. So we <b>hide one attack family</b> from the knowledge base and check whether the system still flags it as "novel / new behavior". This simulates an attack the system has never seen.</p>
+</div>
+
+<!-- ============ Q10 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 10</div>
+  <div class="qtitle">Where did we train our agents?</div>
+  <p>The agents are <b>not trained</b>. They are configured with prompts and code and run on our laptop. What does improve over time is the <b>memory (IEM)</b>: each investigation is added to the knowledge base, so the agents get better context the next time. This is learning from experience without retraining.</p>
+  <p>If optional fine-tuning (LoRA) is done, it is done on <b>Google Colab</b> or <b>Kaggle</b>, which provide free cloud GPUs, and the result is loaded back into Ollama.</p>
+  <div class="say"><b>What to say</b>"Our agents are not trained like ML classifiers. They are prompt-engineered roles on a pretrained LLM. The system improves through its investigation memory, which grows after every case."</div>
+</div>
+
+<!-- ============ Q11 ============ -->
+<div class="q">
+  <div class="qnum">QUESTION 11</div>
+  <div class="qtitle">How did we get the LLM? Is it downloaded from Hugging Face?</div>
+  <p><b>Yes.</b> The open-source models we use are published on <b>Hugging Face</b> (huggingface.co), the main website for sharing AI models. For example:</p>
+  <ul>
+    <li><code>meta-llama/Llama-3.1-8B-Instruct</code> (Meta), our main model</li>
+    <li><code>mistralai/Mistral-7B-Instruct</code> and <code>Qwen/Qwen2.5-7B-Instruct</code>, alternatives</li>
+  </ul>
+  <p>For easy local use, we download the same model through <b>Ollama</b> (<code>ollama pull llama3.1:8b</code>). Ollama provides a compressed version of the model weights from Hugging Face, ready to run on a laptop.</p>
+  <div class="say"><b>What to say</b>"We use Meta's Llama 3.1 8B Instruct, an open-source model published on Hugging Face. We run a quantized version locally through Ollama, so no data leaves our machine. That matters in security work."</div>
+</div>
+
+<!-- ============ GLOSSARY ============ -->
+<div class="pb"></div>
+<h2>Key terms, explained simply</h2>
+<table>
+  <tr><th style="width:30%">Term</th><th>Simple meaning</th></tr>
+  <tr><td>Zero-day attack</td><td>A brand-new attack that no security tool has seen before</td></tr>
+  <tr><td>LLM</td><td>Large Language Model: an AI that understands and writes text</td></tr>
+  <tr><td>Agent</td><td>An LLM given one job, with instructions and tools</td></tr>
+  <tr><td>Multi-agent</td><td>Several agents working together, each with a different role</td></tr>
+  <tr><td>RAG</td><td>Retrieval-Augmented Generation: search for relevant knowledge first, then let the LLM answer</td></tr>
+  <tr><td>Embedding</td><td>A list of numbers that represents the meaning of a piece of text, so similar texts can be found</td></tr>
+  <tr><td>Evidence fusion</td><td>Combining logs from network, computers, logins and processes into one clean timeline</td></tr>
+  <tr><td>ECTHA</td><td>Evidence-Centric Threat Hypothesis Assembly: building an attack theory where every claim points to evidence</td></tr>
+  <tr><td>Adversarial challenge</td><td>An agent that argues against the theory, to reduce false alarms</td></tr>
+  <tr><td>IEM</td><td>Investigation Evolution Memory: saves every past investigation (confirmed, rejected or unclear) as reusable knowledge</td></tr>
+  <tr><td>BNT</td><td>Behavioral Novelty Trajectory: tracks how a computer's or user's behavior slowly drifts away from normal over many cases</td></tr>
+  <tr><td>CGIR</td><td>Contradiction-Guided Investigation Refinement: when agents disagree, the disagreement decides what to check next</td></tr>
+  <tr><td>False positive</td><td>A false alarm: normal activity wrongly flagged as an attack</td></tr>
+  <tr><td>SOC</td><td>Security Operations Center: the team that monitors an organization's security</td></tr>
+  <tr><td>PII</td><td>Personally Identifiable Information: name, email, phone, ID numbers and so on</td></tr>
+  <tr><td>OCR</td><td>Optical Character Recognition: reading text from an image</td></tr>
+  <tr><td>Ollama</td><td>Free software to download and run LLMs on your own computer</td></tr>
+  <tr><td>Hugging Face</td><td>The main website where AI models and datasets are shared</td></tr>
+  <tr><td>Inference</td><td>Using an already-trained model to get answers</td></tr>
+  <tr><td>Fine-tuning (LoRA)</td><td>Lightly retraining a model for a specific domain, cheaply</td></tr>
+</table>
+
+<h2 style="margin-top:14pt">Tips for answering honestly</h2>
+<ul>
+  <li>Never say "we trained the LLM from scratch". Say "we use a pretrained open-source LLM".</li>
+  <li>Never say "we trained the agents". Say "we designed role-based agents with prompts and code".</li>
+  <li>Our <b>novelty</b> is the framework: ECTHA (evidence-based hypotheses with an adversarial challenge) and the learning memory (IEM, BNT, CGIR). It is not the LLM itself.</li>
+  <li>If a feature in the demo uses sample data, say so: "this screen uses sample data from the CICIDS2017 dataset".</li>
+  <li>Why run the LLM locally? Security data is sensitive, so it should not be sent to outside AI services.</li>
+</ul>
+
+<h3>References from our abstract</h3>
+<ol class="small">
+  <li>Fourati, L. C., Awad, M., Ben Ali, M., &amp; Jaafar, W. (2026). Large language models for cyberattack defense: a critical survey. <i>Knowledge and Information Systems</i>, 68(1), 113.</li>
+  <li>Almorjan, A., Basheri, M., Almasre, M., &amp; Alkhozae, M. (2025). Cyber Threat Detection and Mitigation on Social Media Using LLMs: A Systematic Review. SEEDA-CECNSM 2025, IEEE.</li>
+  <li>Nikolov, G., Debatty, T., &amp; Mees, W. (2020). Evaluation of a multi-agent anomaly-based advanced persistent threat detection framework. INTERNET 2020.</li>
+</ol>
+
+</body>
+</html>

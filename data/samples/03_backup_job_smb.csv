@@ -1,0 +1,5 @@
+timestamp,source,host,user,event,detail
+2026-12-07 01:05:00,process,BKP-01,svc-backup,Veeam backup job started,"VeeamAgent.exe signed by Veeam Software, scheduled nightly job inside the 01:00-03:00 backup window"
+2026-12-07 01:05:40,auth,BKP-01,svc-backup,Network logon to 3 hosts,"NTLM network logons to FIN-SRV-02, FIN-SRV-05, HR-SRV-01 from BKP-01 inside the backup window"
+2026-12-07 01:06:10,network,BKP-01,svc-backup,Bulk SMB reads from file servers,"42 GB read over SMB from file shares by svc-backup inside the backup window"
+2026-12-07 02:48:31,process,BKP-01,svc-backup,Veeam backup job finished,"Job completed successfully, signed Veeam agent, same volume as previous 30 nights"

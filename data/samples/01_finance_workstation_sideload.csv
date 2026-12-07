@@ -1,0 +1,9 @@
+timestamp,source,host,user,event,detail
+2026-12-07 04:12:07,process,FIN-WS-114,SYSTEM,msupdate-helper.exe started by scheduler,"Signed by Northwind Software, parent svchost.exe, outside the usual 01:00-03:00 update window"
+2026-12-07 04:12:09,endpoint,FIN-WS-114,SYSTEM,Unsigned module nwcore.dll loaded,"Path C:\ProgramData\Northwind\cache\nwcore.dll, SHA-256 9f3c51e41a, first seen on fleet, hash not in vendor release list"
+2026-12-07 04:12:15,process,FIN-WS-114,SYSTEM,rundll32.exe spawned with ordinal export,"Command line rundll32.exe nwcore.dll,#7 with no window, parent msupdate-helper.exe"
+2026-12-07 04:12:22,endpoint,FIN-WS-114,SYSTEM,Read access to LSASS memory,"PROCESS_VM_READ handle on lsass.exe opened by rundll32.exe, no dump file written"
+2026-12-07 04:14:40,auth,FIN-WS-114,svc-backup,Network logon to 3 hosts in 90 seconds,"NTLM network logons to FIN-SRV-02, FIN-SRV-05, FIN-DB-01 from a workstation, outside the 01:00-03:00 backup window"
+2026-12-07 04:15:02,network,FIN-WS-114,SYSTEM,DNS TXT queries to cdn-metrics.io,"212 TXT queries in 20 minutes, label entropy 4.6 bits per character, jittered 38-71 second interval"
+2026-12-07 04:15:30,threat_intel,FIN-WS-114,SYSTEM,No match for hash or domain,"cdn-metrics.io registered 8 days ago, no reputation, no match in 4 threat intelligence feeds"
+2026-12-07 04:16:11,network,FIN-WS-114,svc-backup,1.8 MB outbound to FIN-DB-01 database port,"TCP 1433 from FIN-WS-114, first connection between these hosts in 90 days, large read of finance records"
