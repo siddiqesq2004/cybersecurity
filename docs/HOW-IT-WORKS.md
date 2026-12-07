@@ -459,4 +459,4 @@ Examiners respect honest answers. If asked, say:
 | What happens if Ollama is not running? | A built-in reasoner answers instead, and the screen says so. Everything else works the same. |
 | Why a privacy scanner? | Evidence often contains personal data, which must be masked before storing or sharing, and leaked accounts are a common attack entry point. |
 
-For longer answers, see [Project-Viva-QA.pdf](Project-Viva-QA.pdf). For screenshots of every page, see [ZeroHunt-User-Guide.pdf](ZeroHunt-User-Guide.pdf).
+For longer answers, with what our demo does and what production would need, see [VIVA-QA.md](VIVA-QA.md) (printable: [Project-Viva-QA.pdf](Project-Viva-QA.pdf)). For screenshots of every page, see [ZeroHunt-User-Guide.pdf](ZeroHunt-User-Guide.pdf).

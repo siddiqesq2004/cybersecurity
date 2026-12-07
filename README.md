@@ -18,8 +18,8 @@ Normal security software is like a guard with a book of photos of known thieves:
 | Understand the project in simple words, with examples | [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) · [PDF](docs/ZeroHunt-Explained-Simply.pdf) |
 | See every screen of the app with screenshots and what it is for | [`docs/ZeroHunt-User-Guide.pdf`](docs/ZeroHunt-User-Guide.pdf) |
 | Understand the exact rules and points behind every verdict | [`docs/HOW-IT-WORKS.md` section 11](docs/HOW-IT-WORKS.md#11-the-rules-behind-the-built-in-reasoner) |
-| Know exactly what to click and say in the project review | [`docs/DEMO-GUIDE.md`](docs/DEMO-GUIDE.md) and section 4 below |
-| Prepare for viva questions | [`docs/Project-Viva-QA.pdf`](docs/Project-Viva-QA.pdf) |
+| Know exactly what to click and say in the project review | Section 4 below, and the case stories in [`docs/HOW-IT-WORKS.md` section 7](docs/HOW-IT-WORKS.md#7-the-five-demo-cases-as-stories) |
+| Answer the viva questions (LLM, agents, RAG, datasets, Hugging Face…) | Section 6 below (short answers), full answers in [`docs/VIVA-QA.md`](docs/VIVA-QA.md) · [PDF](docs/Project-Viva-QA.pdf) |
 | Try my own investigation | Section 4, "Using your own logs", and [`docs/examples/`](docs/examples/) |
 
 ## What it does
@@ -109,7 +109,17 @@ To use a different model, change `LLM_MODEL` in [`config.php`](config.php) (for 
 
 ## 4. Demo script for the project review
 
-Before presenting, open **System status → Reset demo data**. This wipes old test runs so the demo starts clean. You will be signed out; sign in again.
+Plan for **12 to 15 minutes**: about 3 minutes explaining the problem and the idea, 9 minutes of live demo, and 3 minutes of questions.
+
+**Before the review (10 minutes earlier):**
+
+1. Start **Apache** and **MySQL** in the XAMPP Control Panel and open http://localhost/cybersecurity.
+2. Open **System status → Reset demo data**. This wipes old test runs so the demo starts clean. You will be signed out; sign in again (`analyst` / `analyst123`).
+3. If you use Ollama: check **System status** shows the model as ready, and click **Ask the LLM** once to warm it up (the first answer is the slowest).
+4. Keep `data/samples/personal_information_form.png` and `docs/examples/` open in File Explorer for the upload steps.
+5. Use full screen (F11) and 100% browser zoom.
+
+**Opening lines:** *"Normal security tools only catch attacks they have seen before. A zero-day attack has no signature, so it slips through. Our project uses a team of AI agents, powered by an LLM and RAG, that investigates behavior like an analyst would, and learns from every case."*
 
 Run the samples **in this order**, because later cases learn from earlier ones:
 
@@ -135,7 +145,7 @@ Finally the **Privacy scanner**:
 2. **Image**: upload [`data/samples/personal_information_form.png`](data/samples/personal_information_form.png). OCR reads it and finds the personal data.
 3. **Breach check**: try `john.doe@example.com` (found in 2 fictional breaches).
 
-**[`docs/ZeroHunt-User-Guide.pdf`](docs/ZeroHunt-User-Guide.pdf)** explains every section of the app with screenshots, how it works and what to say. A shorter presentation script is in [`docs/DEMO-GUIDE.md`](docs/DEMO-GUIDE.md), and viva questions and answers are in [`docs/Project-Viva-QA.pdf`](docs/Project-Viva-QA.pdf).
+**[`docs/ZeroHunt-User-Guide.pdf`](docs/ZeroHunt-User-Guide.pdf)** explains every screen with screenshots and what to say. The story behind each case, with a "say this" line, is in [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md#7-the-five-demo-cases-as-stories).
 
 ### Using your own logs
 
@@ -191,7 +201,27 @@ Without Ollama, every step follows a built-in rule set: suspicious words in the 
 
 ---
 
-## 6. Project structure
+## 6. Answers to the project questions
+
+Short answers to the questions asked about the project. Each one says what **our demo does now** (everything here can be shown live) and what a **real production deployment** would need. Full answers, with "say this" lines, are in [`docs/VIVA-QA.md`](docs/VIVA-QA.md) ([PDF](docs/Project-Viva-QA.pdf)).
+
+| Question | In our demo (now) | For production |
+|---|---|---|
+| **1. How are LLMs executed and trained?** | **Trained** by Meta on thousands of GPUs (pre-training + instruction tuning). We did **not** train it. We **execute** (inference) the pre-trained **Llama 3.2 3B** on the laptop with **Ollama**: PHP sends each prompt to `localhost:11434/api/chat` and gets a JSON answer. A 4-bit compressed copy (about 2 GB) runs on the CPU. | A GPU server, a larger model (Llama 3.1 8B/70B, Qwen 2.5), vLLM for many users, optional LoRA fine-tuning on confirmed investigations. |
+| **2. How are agents developed?** | Six **role-based agents** in PHP (`includes/agents.php`). Each = a role prompt + its own input + output checking (evidence IDs must exist) + a rule fallback. An orchestrator runs them in order: interpret → correlate → retrieve → hypothesize → challenge → verify. | Agents with **tools** (query the SIEM, VirusTotal, IP reputation), an agent framework (LangGraph, AutoGen), protection against prompt injection hidden in logs. |
+| **3. How is RAG used?** | In step 3, the evidence becomes a vector (`nomic-embed-text`, or keyword vectors offline) and is compared by **cosine similarity** with **30 MITRE ATT&CK techniques** and **past investigations** stored in MySQL. The best matches go into the prompts of steps 3 and 4. Every finished case is added back to memory, and technique weights adapt. | Full MITRE ATT&CK (600+ techniques), CVE/NVD and playbooks, in a real **vector database** (pgvector, Qdrant, Milvus). |
+| **4. On which platform?** | **PHP 8 + MySQL** on **XAMPP** (Apache), HTML/CSS/JavaScript screens, **Ollama** for the LLM, **tesseract.js** for OCR, on a Windows laptop. No paid API, no data leaves the laptop. | Linux server with a GPU, HTTPS, Docker, connected to the company's SIEM (Splunk, Elastic, Sentinel, Wazuh). |
+| **5. Application, app or website? What do we show?** | A **web application** used in a browser, running on a local server. Not a mobile app. We show the dashboard, six agents running live, the five verdicts, learning (memory, trajectories, contradictions), RAG search, the privacy scanner with image OCR, the LLM test, and uploading our own logs. | The same web application on a company server, with user roles, two-factor login, and cases created automatically from SIEM alerts. |
+| **6. Why and when LLM and RAG?** | **Why:** signatures miss new attacks; the LLM reasons about unfamiliar behavior and explains it; RAG stops it inventing facts and lets the system learn without retraining. **When:** the LLM writes the findings in steps 1–6; RAG runs in step 3 and feeds step 4. The **verdict is calculated by rules** so it is repeatable; the LLM explains it. | Also use the LLM to summarize cases, draft incident reports and answer analysts' questions; track how often its findings are confirmed. |
+| **7. Which area?** | **Cybersecurity**: threat hunting in a **Security Operations Center (SOC)**, focused on **zero-day attack detection**; plus **data privacy** (PII detection, breach checks). | Banks, hospitals, government, universities, IT companies and managed security providers. |
+| **8. Where is the LLM implementation?** | `includes/llm.php` (talks to Ollama), `includes/agents.php` (the six agents' prompts), `includes/rag.php` (vector search), `config.php` (model names). Visible in the app: **View prompt sent to the LLM** under each step, and **System status → Ask the LLM**. | Same code pointed at a GPU server; prompt/answer logging for audit, retries and a job queue. |
+| **9. Where are the datasets from?** | **Demo logs written by us** in the format of public datasets (CICIDS2017, LANL), small enough to explain live (`data/samples/`). Knowledge from **MITRE ATT&CK**. 7 starting memory cases, the breach list and the PII form are fictional. | The public datasets for evaluation (CICIDS2017, CSE-CIC-IDS2018, UNSW-NB15, LANL, OTRF Mordor) and the organization's own live logs; Have I Been Pwned for breaches. |
+| **10. Where did we train our agents?** | **Not trained.** Agents are designed with prompts and code, developed on our laptops. The system **learns through memory**: case 1 is Novel, the same attack in case 2 becomes Known; false alarms are remembered; analyst decisions are stored; technique weights adjust. | Optional LoRA fine-tuning on a cloud GPU (Colab, Kaggle) using analyst-confirmed cases; scoring weights learned from labelled datasets. |
+| **11. How did we get the LLM? Hugging Face?** | **Llama 3.2 3B Instruct** by Meta, published on **Hugging Face** as `meta-llama/Llama-3.2-3B-Instruct`. We downloaded the Ollama-packaged version of the same model with `ollama pull llama3.2:3b` (free, no API key). Embeddings: `nomic-embed-text` (also on Hugging Face). | A larger model downloaded from Hugging Face onto a GPU server, with its version, checksum and licence recorded. |
+
+> **Be honest in the viva:** say "we use a pre-trained open-source LLM" (not "we trained an LLM"), "we designed role-based agents" (not "we trained agents"), and "the demo logs follow the format of CICIDS2017 and LANL" (not "we used CICIDS2017"). Our contribution is the framework: evidence-centric agents with an adversarial challenge, and the learning memory.
+
+## 7. Project structure
 
 ```
 cybersecurity/
@@ -216,17 +246,17 @@ cybersecurity/
 ├── data/breaches.json     Fictional breach list for the breach check
 ├── assets/                CSS, JavaScript, fonts, icon
 └── docs/
-    ├── HOW-IT-WORKS.md            The project explained simply (+ ZeroHunt-Explained-Simply.pdf)
-    ├── ZeroHunt-User-Guide.pdf    Every screen with screenshots
-    ├── DEMO-GUIDE.md              What to click and say in the review
-    ├── Project-Viva-QA.pdf        Viva questions and answers
-    ├── examples/                  Example CSVs for your own investigation
-    └── images/                    Screenshots used in the guides
+    ├── HOW-IT-WORKS.md                 The project explained simply, with situations and the rules
+    ├── ZeroHunt-Explained-Simply.pdf   Printable copy of HOW-IT-WORKS.md
+    ├── VIVA-QA.md                      Answers to the viva questions (demo and production)
+    ├── Project-Viva-QA.pdf             Printable copy of VIVA-QA.md
+    ├── ZeroHunt-User-Guide.pdf         Every screen of the app with screenshots
+    └── examples/                       Example CSVs for your own investigation
 ```
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -250,13 +280,13 @@ Then open http://127.0.0.1:8080.
 
 ---
 
-## 8. Data sources
+## 9. Data sources
 
 - **Sample logs** are written in the style of public research datasets (CICIDS2017, LANL authentication logs) and kept small so every step can be explained live. All hosts, users, IPs and domains are fictional.
 - **Knowledge base**: technique descriptions based on [MITRE ATT&CK](https://attack.mitre.org/).
 - **Breach list** and **personal information form** are fictional and made only for the demo.
 
-## 9. Credits
+## 10. Credits
 
 - Fonts: IBM Plex Sans and IBM Plex Mono (SIL Open Font License, see `assets/fonts/OFL.txt`)
 - OCR: [tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0)
