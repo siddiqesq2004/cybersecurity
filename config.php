@@ -8,7 +8,7 @@ define('DB_HOST', '127.0.0.1');
 define('DB_PORT', 3306);
 define('DB_USER', 'root');
 define('DB_PASS', '');
-define('DB_NAME', 'zerohunt');
+define('DB_NAME', getenv('ZEROHUNT_DB') ?: 'zerohunt');  // database is created automatically
 
 // Ollama: the local LLM runtime (https://ollama.com)
 define('OLLAMA_URL', 'http://127.0.0.1:11434');

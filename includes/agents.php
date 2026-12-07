@@ -426,5 +426,8 @@ function natural_join(array $items): string {
 
 // Lower-case the first letter unless the word is an acronym (DNS, LSASS, NTLM...).
 function lc1(string $s): string {
-    return (strlen($s) > 1 && ctype_upper($s[0]) && !ctype_upper($s[1])) ? lcfirst($s) : $s;
+    // Keep acronyms (DNS) and mixed-case names (PowerShell) as they are.
+    $word = strtok($s, ' ');
+    if (strlen($s) < 2 || !ctype_upper($s[0]) || preg_match('/[A-Z]/', substr($word, 1))) return $s;
+    return lcfirst($s);
 }

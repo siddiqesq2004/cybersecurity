@@ -113,7 +113,7 @@ Finally the **Privacy scanner**:
 2. **Image**: upload [`data/samples/personal_information_form.png`](data/samples/personal_information_form.png). OCR reads it and finds the personal data.
 3. **Breach check**: try `john.doe@example.com` (found in 2 fictional breaches).
 
-A longer guide with talking points is in [`docs/DEMO-GUIDE.md`](docs/DEMO-GUIDE.md). Viva questions and answers are in [`docs/Project-Viva-QA.pdf`](docs/Project-Viva-QA.pdf).
+**[`docs/ZeroHunt-User-Guide.pdf`](docs/ZeroHunt-User-Guide.pdf)** explains every section of the app with screenshots, how it works and what to say. A shorter presentation script is in [`docs/DEMO-GUIDE.md`](docs/DEMO-GUIDE.md), and viva questions and answers are in [`docs/Project-Viva-QA.pdf`](docs/Project-Viva-QA.pdf).
 
 ### Using your own logs
 
@@ -179,7 +179,7 @@ cybersecurity/
 ├── data/knowledge/        MITRE ATT&CK techniques for the knowledge base
 ├── data/breaches.json     Fictional breach list for the breach check
 ├── assets/                CSS, JavaScript, fonts, icon
-└── docs/                  Demo guide and viva Q&A
+└── docs/                  User guide (PDF), demo guide, viva Q&A, screenshots
 ```
 
 ---
